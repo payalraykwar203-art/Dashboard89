@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COZMOH PIXEL — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <header class="topnav">
+    <div class="topnav-left">
+      <button class="hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="brand">
+        <div class="logo-wrap">
+          <img src="images.png" alt="COZMOH PIXEL" class="logo-svg" />
+        </div>
+        <span class="brand-name">COZMOH <span class="brand-accent">PIXEL</span></span>
+      </div>
+    </div>
+    <nav class="topnav-links">
+      <a href="#" class="nav-link active">Home</a>
+    </nav>
+    <div class="topnav-right">
+      <div class="user-pill" onclick="window.location.href='login.html'" style="cursor:pointer">
+        <i class="fas fa-user-circle profile-icon"></i>
+        <i class="fas fa-chevron-down"></i>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search..." />
+      </div>
+      <nav class="sidenav">
+        <a href="#" class="sidenav-item active" onclick="showDashboard(); return false;"><span class="nav-icon"><i
+              class="fas fa-th-large"></i></span>Dashboard</a>
+      </nav>
+      <a href="#" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <main class="main" id="main-content">
+      <div id="dashboard-home" style="display: flex;">
+        <!-- Empty dashboard home -->
+      </div>
+      <iframe id="cozmoh-frame" src=""
+        style="display:none; width:100%; min-height:calc(100vh - 92px); border:none;"
+        sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+        loading="lazy"></iframe>
+    </main>
+  </div>
+  
+  <!-- BACKDROP FOR MOBILE OVERLAY -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
+
+  <script src="app.js"></script>
+  <script src="tools.js"></script>
+  <script>
+    // Dynamically render tools on load
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTools();
+      
+      // Ensure dashboard home is visible and iframe is hidden on load
+      const dashboardHome = document.getElementById('dashboard-home');
+      const iframe = document.getElementById('cozmoh-frame');
+      
+      if (dashboardHome) {
+        dashboardHome.style.display = 'flex';
+      }
+      
+      if (iframe) {
+        iframe.style.display = 'none';
+        iframe.src = '';
+      }
+      
+      // On mobile screens, start with the sidebar collapsed/hidden
+      if (window.innerWidth <= 768) {
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar) {
+          sidebar.classList.add('collapsed');
+        }
+      }
+    });
+
+    function renderTools() {
+      const sidenav = document.querySelector('.sidenav');
+      if (!sidenav) return;
+
+      // Keep only the first link (Dashboard) and remove others
+      const dashboardLink = sidenav.querySelector('.sidenav-item');
+      sidenav.innerHTML = '';
+      if (dashboardLink) {
+        sidenav.appendChild(dashboardLink);
+      }
+
+      // Dynamically add all tools from tools.js
+      dashboardTools.forEach((tool) => {
+        const a = document.createElement('a');
+        a.href = '#';
+        a.className = 'sidenav-item';
+        a.onclick = function (e) {
+          e.preventDefault();
+          loadTool(tool.id);
+        };
+        a.innerHTML = `<span class="nav-icon"><i class="${tool.icon}"></i></span>${tool.name}`;
+        sidenav.appendChild(a);
+      });
+    }
+
+    function loadTool(toolId) {
+      const tool = dashboardTools.find(t => t.id === toolId);
+      if (!tool) return;
+
+      // Hide dashboard home
+      document.getElementById('dashboard-home').style.display = 'none';
+
+      // Show and load iframe
+      var frame = document.getElementById('cozmoh-frame');
+      frame.src = tool.url;
+      frame.style.display = 'block';
+      frame.style.height = 'calc(100vh - 120px)'; // Account for topnav and padding
+
+      // Update sidebar active class
+      const toolIndex = dashboardTools.findIndex(t => t.id === toolId);
+      updateActiveNavItem(toolIndex + 1);
+
+      // On mobile, automatically close sidebar after choosing a tool
+      if (window.innerWidth <= 768) {
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        sidebar.classList.add('collapsed');
+        backdrop.classList.remove('active');
+      }
+    }
+
+    function showDashboard() {
+      // Hide iframe
+      var frame = document.getElementById('cozmoh-frame');
+      frame.style.display = 'none';
+      frame.src = '';
+
+      // Show dashboard home
+      document.getElementById('dashboard-home').style.display = 'flex';
+
+      // Update sidebar active class
+      updateActiveNavItem(0);
+
+      // On mobile, automatically close sidebar after choosing Dashboard
+      if (window.innerWidth <= 768) {
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        sidebar.classList.add('collapsed');
+        backdrop.classList.remove('active');
+      }
+    }
+
+    function updateActiveNavItem(index) {
+      const items = document.querySelectorAll('.sidenav-item');
+      items.forEach(el => el.classList.remove('active'));
+      if (items[index]) items[index].classList.add('active');
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      
+      sidebar.classList.toggle('collapsed');
+      
+      if (window.innerWidth <= 768) {
+        if (sidebar.classList.contains('collapsed')) {
+          backdrop.classList.remove('active');
+        } else {
+          backdrop.classList.add('active');
+        }
+      }
+    }
+
+    // Handle window resize - close sidebar when switching to mobile
+    window.addEventListener('resize', () => {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      
+      if (window.innerWidth <= 768) {
+        if (!sidebar.classList.contains('collapsed')) {
+          backdrop.classList.add('active');
+        }
+      } else {
+        sidebar.classList.remove('collapsed');
+        backdrop.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+
+</html>
